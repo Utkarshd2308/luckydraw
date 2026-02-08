@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entry Confirmed | LuckyDraw</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        #sidebar { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar-open { transform: translateX(0); }
+        .sidebar-closed { transform: translateX(-100%); }
+        .coupon-dashed { border: 3px dashed #3b82f6; position: relative; }
+        .checkmark-circle { animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen overflow-x-hidden">
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-[1000] hidden backdrop-blur-sm"></div>
+    
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-blue-900 text-white z-[1001] sidebar-closed shadow-2xl">
+        <div class="p-6 border-b border-blue-800 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-yellow-400">Lucky<span class="text-white">Draw</span></h2>
+            <button onclick="toggleSidebar()" class="text-white text-2xl hover:text-yellow-400 transition">✕</button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="index.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition"><span>🏠</span> <span>Home</span></a>
+            <a href="register.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition"><span>🎫</span> <span>Get Your Ticket</span></a>
+            <a href="contact.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition"><span>📞</span> <span>Contact Us</span></a>
+            <a href="t&c.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition"><span>⚖️</span> <span>Terms & Conditions</span></a>
+        </nav>
+    </div>
+
+    <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSidebar()" class="text-blue-700 hover:bg-blue-50 p-2 rounded-lg transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <h1 class="text-2xl font-bold text-blue-700">Lucky<span class="text-yellow-500">Draw</span></h1>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow container mx-auto py-10 px-6 flex justify-center items-center">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-gray-100">
+            <div class="bg-green-600 py-10 text-center text-white">
+                <div class="checkmark-circle bg-white text-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="4">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-bold italic tracking-tight">Payment Submitted!</h2>
+                <p id="statusText" class="text-sm opacity-90">Fetching your details from database...</p>
+            </div>
+
+            <div class="p-8 text-center">
+                <p class="text-gray-500 text-xs uppercase font-bold tracking-widest mb-3">Your Lucky Coupon Number</p>
+                <div class="coupon-dashed bg-blue-50 p-6 rounded-2xl mb-6 group transition hover:bg-blue-100">
+                    <h3 id="couponNo" class="text-4xl font-black text-blue-700 tracking-widest">---</h3>
+                </div>
+
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded-r-xl text-left mb-6 shadow-sm">
+                    <p class="text-[13px] text-yellow-800 leading-relaxed font-semibold">
+                        ⚠️ <span class="underline">ACTION REQUIRED:</span><br> Please take a screenshot of this coupon and send it along with payment proof on WhatsApp.
+                    </p>
+                </div>
+
+                <div class="space-y-4">
+                    <button id="whatsappBtn" disabled class="flex items-center justify-center space-x-2 w-full bg-gray-400 text-white font-bold py-4 rounded-xl cursor-not-allowed shadow-lg">
+                        <span>Generating Message...</span>
+                    </button>
+                    <a href="index.html" class="flex items-center justify-center w-full bg-blue-600 text-white font-bold py-4 rounded-xl hover:bg-blue-700 transition">
+                        <span>Back to Home</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-500 py-6 text-center text-xs mt-auto">
+        <p>&copy; 2026 CodeWave Web Studio. All Rights Reserved.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBx1r49wgvYTPmaIq13OsFUxqQEWlFKdnw",
+            authDomain: "luckydraw-659ff.firebaseapp.com",
+            projectId: "luckydraw-659ff",
+            storageBucket: "luckydraw-659ff.firebasestorage.app",
+            messagingSenderId: "859794048464",
+            appId: "1:859794048464:web:1a854d900a18cf1d16a5d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Sidebar Toggle Logic
+        window.toggleSidebar = function() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('sidebar-open')) {
+                sidebar.classList.replace('sidebar-open', 'sidebar-closed');
+                overlay.classList.add('hidden');
+            } else {
+                sidebar.classList.replace('sidebar-closed', 'sidebar-open');
+                overlay.classList.remove('hidden');
+            }
+        };
+
+        async function fetchAndSetupWhatsApp() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const coupon = urlParams.get('c');
+            const couponDisplay = document.getElementById('couponNo');
+            const whatsappBtn = document.getElementById('whatsappBtn');
+            const statusText = document.getElementById('statusText');
+
+            if (!coupon) {
+                couponDisplay.innerText = "ERROR";
+                statusText.innerText = "No coupon code found in URL.";
+                return;
+            }
+
+            couponDisplay.innerText = coupon;
+
+            try {
+                // १. Database मधून या कूपनची माहिती शोधणे
+                const q = query(collection(db, "participants"), where("coupon", "==", coupon));
+                const querySnapshot = await getDocs(q);
+
+                if (!querySnapshot.empty) {
+                    const userData = querySnapshot.docs[0].data();
+                    const name = userData.name;
+                    const phone = userData.phone;
+
+                    // २. व्हॉट्सॲप मेसेज फॉरमॅट करणे
+                    const waNumber = "918087724038";
+                    const waMessage = encodeURIComponent(
+                        `*Registration Confirmation!* \n\n` +
+                        `*Name:* ${name}\n` +
+                        `*Mobile:* ${phone}\n` +
+                        `*Coupon No:* ${coupon}\n\n` +
+                        `I have completed the payment. \n *Please verify my ticket.* `
+                    );
+
+                    // ३. बटन अपडेट करणे
+                    whatsappBtn.disabled = false;
+                    whatsappBtn.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                    whatsappBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+                    whatsappBtn.innerHTML = `
+                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884 0 2.225.569 3.807 1.6 5.46l-.994 3.634 3.707-.973zm10.115-7.014c-.273-.137-1.616-.797-1.867-.888-.252-.091-.434-.137-.615.137-.182.274-.703.888-.862 1.071-.158.183-.317.206-.59.069-.272-.137-1.15-.423-2.189-1.348-.809-.722-1.355-1.614-1.514-1.888-.158-.274-.017-.422.12-.558.122-.123.272-.32.408-.48.136-.16.181-.274.272-.457.091-.183.045-.343-.023-.48-.068-.137-.615-1.486-.842-2.034-.22-.533-.444-.46-.615-.468-.158-.007-.34-.009-.522-.009s-.476.068-.725.343c-.249.274-.952.932-.952 2.275s.975 2.636 1.111 2.819c.136.183 1.92 2.932 4.651 4.113.65.28 1.157.448 1.552.573.653.208 1.248.179 1.718.109.524-.077 1.616-.662 1.843-1.302.227-.64.227-1.188.159-1.302-.068-.114-.249-.183-.522-.32z"/></svg>
+                        <span>Share on WhatsApp</span>
+                    `;
+                    
+                    // बटनला इव्हेंट जोडणे
+                    whatsappBtn.onclick = () => {
+                        window.open(`https://wa.me/${waNumber}?text=${waMessage}`, '_blank');
+                    };
+
+                    statusText.innerText = "Details verified successfully!";
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+                } else {
+                    statusText.innerText = "Entry not found in database.";
+                    whatsappBtn.innerHTML = "<span>Entry Not Found</span>";
+                }
+            } catch (error) {
+                console.error("Database Error:", error);
+                statusText.innerText = "Error connecting to database.";
+            }
+        }
+
+        fetchAndSetupWhatsApp();
+    </script>
+</body>
+</html>

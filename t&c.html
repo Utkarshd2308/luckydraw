@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions | Lucky Draw CodeWave</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        /* Sidebar transition */
+        #sidebar { transition: transform 0.3s ease-in-out; z-index: 1001; }
+        .sidebar-open { transform: translateX(0); }
+        .sidebar-closed { transform: translateX(-100%); }
+        .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+    </style>
+</head>
+<body class="bg-gray-50 flex flex-col min-h-screen overflow-x-hidden">
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-[1000] hidden"></div>
+    
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-blue-900 text-white sidebar-closed shadow-2xl">
+        <div class="p-6 border-b border-blue-800 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-yellow-400">Lucky<span class="text-white">Draw</span></h2>
+            <button onclick="toggleSidebar()" class="text-white text-2xl">✕</button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="index.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🏠</span> <span>Home</span>
+            </a>
+            <a href="register.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🎫</span> <span>Get Ticket</span>
+            </a>
+            <a href="contact.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>📞</span> <span>Contact Us</span>
+            </a>
+            <a href="t&c.html" class="flex items-center space-x-3 p-3 rounded-lg bg-blue-800 transition">
+                <span>📄</span> <span>Terms & Conditions</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-6 text-xs text-blue-300 italic">
+            &copy; 2026 CodeWave Web Studio
+        </div>
+    </div>
+
+    <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button type="button" onclick="toggleSidebar()" class="text-blue-700 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+                <h1 class="text-2xl font-bold text-blue-700">Lucky<span class="text-yellow-500">Draw</span></h1>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-gradient text-white py-12 px-6 text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-2">Terms & Conditions</h2>
+        <p class="opacity-80 text-sm md:text-base">Please read our terms and conditions carefully.</p>
+    </header>
+
+    <main class="flex-grow container mx-auto py-12 px-6 max-w-4xl">
+        <div class="bg-white p-8 md:p-12 rounded-3xl shadow-xl border border-gray-100">
+            <div class="space-y-8 text-gray-700 leading-relaxed">
+                
+                <section class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-bold text-xl text-blue-900 mb-2">1. Eligibility (Patrata)</h3>
+                    <p>Eligibility To participate in this Lucky Draw, you must be 18 years of age or older. Registration of ineligible individuals may be canceled.</p>
+                </section>
+
+                <section class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-bold text-xl text-blue-900 mb-2">2. Non-Refundable Fee</h3>
+                    <p>Non-Refundable Fee The entry fee (₹399) paid for registration will not be refunded under any circumstances. Please verify all information before purchasing your ticket.</p>
+                </section>
+
+                <section class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-bold text-xl text-blue-900 mb-2">3. Selection Process</h3>
+                    <p>Selection Process Winners will be selected randomly through our automated logic from the Admin Page. This selection is not pre-planned and the decision will be final for everyone.</p>
+                </section>
+
+                <section class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-bold text-xl text-blue-900 mb-2">4. Prize Distribution</h3>
+                    <p>Prize Distribution Our team will personally contact the winners. It will typically take 7 to 10 days for prize delivery. It is your responsibility to provide the correct address for delivery.</p>
+                </section>
+
+                <section class="border-l-4 border-blue-500 pl-4">
+                    <h3 class="font-bold text-xl text-blue-900 mb-2">5. Privacy Policy</h3>
+                    <p>Privacy Policy The information provided by you (Name and Mobile Number) will be used only for this Lucky Draw. CodeWave Web Studio is committed to keeping your data secure.</p>
+                </section>
+
+            </div>
+            
+            <div class="mt-12 p-6 bg-blue-50 rounded-2xl text-center">
+                <p class="text-sm text-blue-800">Note: Any violation of these rules may lead to disqualification from the draw.</p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-500 py-8 text-center text-sm">
+        <p>&copy; 2026 CodeWave Web Studio. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('sidebar-closed')) {
+                sidebar.classList.remove('sidebar-closed');
+                sidebar.classList.add('sidebar-open');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.remove('sidebar-open');
+                sidebar.classList.add('sidebar-closed');
+                overlay.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | LuckyDraw</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; } 
+        .admin-bg { background: #f0f4f8; } 
+        #sidebar { transition: transform 0.3s ease-in-out; } 
+        .sidebar-open { transform: translateX(0); } 
+        .sidebar-closed { transform: translateX(-100%); }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop { animation: popIn 0.5s cubic-bezier(0.26, 0.53, 0.74, 1.48); }
+
+        @media (max-width: 768px) {
+            #searchContainer.hidden-mobile { display: none; }
+            #searchContainer.active-mobile { 
+                display: flex; position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+                background: #1e40af; z-index: 100; padding: 10px; align-items: center;
+            }
+        }
+    </style>
+</head>
+<body class="admin-bg flex flex-col min-h-screen relative overflow-x-hidden" onclick="handleOutsideClick(event)">
+
+    <div id="winnerModal" class="fixed inset-0 bg-black/80 z-[2000] hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl animate-pop relative">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold text-blue-900 mb-2">Congratulations!</h2>
+            <div id="modalWinnerContent" class="py-4">
+                <h3 id="mWinnerName" class="text-2xl font-black text-yellow-500 uppercase tracking-wide">---</h3>
+                <p id="mWinnerCoupon" class="text-blue-600 font-mono mt-2"></p>
+                <p id="mWinnerPhone" class="text-gray-500 mt-1"></p>
+            </div>
+            <button onclick="closeWinnerModal()" class="mt-6 bg-blue-600 text-white px-8 py-2 rounded-full font-bold hover:bg-blue-700 transition w-full">Great!</button>
+        </div>
+    </div>
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-[1000] hidden"></div>
+    
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-blue-900 text-white z-[1001] sidebar-closed shadow-2xl">
+        <div class="p-6 border-b border-blue-800 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-yellow-400">LuckyDraw</h2>
+            <button onclick="toggleSidebar()" class="text-white text-2xl">✕</button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="index.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🏠</span> <span>Home</span>
+            </a>
+            <a href="register.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🎫</span> <span>Get Ticket</span>
+            </a>
+            <a href="contact.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>📞</span> <span>Contact Us</span>
+            </a>
+            <a href="t&c.html" class="flex items-center space-x-3 p-3 rounded-lg bg-blue-800 transition">
+                <span>📄</span> <span>Terms & Conditions</span>
+            </a>
+            </nav>
+    </div>
+
+    <header class="bg-blue-800 text-white p-4 md:p-6 shadow-lg relative" id="adminHeader">
+        <div class="container mx-auto flex justify-between items-center">
+            <div id="headerBranding" class="flex items-center space-x-3">
+                <button onclick="toggleSidebar()" class="text-white focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <h1 class="text-xl md:text-2xl font-bold tracking-tight"><span class="text-yellow-400">LuckyDraw</span> <span class="hidden md:inline">Admin</span></h1>
+            </div>
+
+            <div id="searchContainer" class="hidden-mobile md:flex relative flex-grow max-w-md mx-4" onclick="event.stopPropagation()">
+                <input type="text" id="searchInput" onkeyup="window.filterParticipants()" placeholder="Search Name, Coupon..." 
+                    class="w-full pl-10 pr-10 py-2 rounded-xl text-gray-800 outline-none shadow-inner">
+                <div class="absolute left-3 top-2.5 text-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+                <button id="pickWinnerBtn" class="bg-yellow-500 text-blue-900 px-4 py-2 rounded-lg font-bold hover:bg-yellow-400 shadow-md text-sm md:text-base transition transform active:scale-95">PICK WINNER</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto py-10 px-6">
+        <div class="grid md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-2xl shadow-md border-l-8 border-blue-600">
+                <p class="text-gray-500 font-bold uppercase text-xs">Total Registrations (Paid)</p>
+                <h2 id="totalCount" class="text-4xl font-black text-gray-800">0</h2>
+            </div>
+            <div id="winnerDisplay" class="bg-white p-6 rounded-2xl shadow-md border-l-8 border-green-600 hidden">
+                <p class="text-green-700 font-bold uppercase text-xs">Last Winner Selected</p>
+                <h2 id="winnerName" class="text-2xl font-black text-green-800">---</h2>
+                <p id="winnerPhone" class="text-green-600 font-bold text-sm"></p>
+                <p id="winnerCoupon" class="text-blue-600 text-xs italic"></p>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left" id="participantsTable">
+                    <thead class="bg-gray-100 text-gray-600 text-sm uppercase">
+                        <tr>
+                            <th class="p-4">Name</th>
+                            <th class="p-4">Coupon</th>
+                            <th class="p-4">WhatsApp</th>
+                            <th class="p-4">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="participantList" class="text-gray-700 text-sm"></tbody>
+                </table>
+            </div>
+            <div id="noDataMsg" class="hidden p-10 text-center text-gray-400 italic">No matching records found...</div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, onSnapshot, orderBy, addDoc, doc, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBx1r49wgvYTPmaIq13OsFUxqQEWlFKdnw",
+            authDomain: "luckydraw-659ff.firebaseapp.com",
+            projectId: "luckydraw-659ff",
+            storageBucket: "luckydraw-659ff.firebasestorage.app",
+            messagingSenderId: "859794048464",
+            appId: "1:859794048464:web:1a854d900a18cf1d16a5d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        let allParticipants = []; // सर्व पेड युजर्ससाठी
+        let availableForDraw = []; // जे अजून विनर झालेले नाहीत त्यांच्यासाठी
+
+        // Real-time Data Fetching
+        onSnapshot(query(collection(db, "participants"), orderBy("timestamp", "desc")), (snapshot) => {
+            allParticipants = [];
+            availableForDraw = [];
+            const listElement = document.getElementById('participantList'); 
+            listElement.innerHTML = "";
+            
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data(); 
+                const pData = { id: docSnap.id, ...data };
+                
+                allParticipants.push(pData);
+                
+                // जर हा युजर अजून विनर झालेला नसेल, तरच ड्रॉ साठी उपलब्ध ठेवा
+                if (!data.isWinner) {
+                    availableForDraw.push(pData);
+                }
+                
+                let date = data.timestamp ? data.timestamp.toDate().toLocaleDateString() : "---";
+
+                listElement.innerHTML += `
+                    <tr class="border-b ${data.isWinner ? 'bg-green-50' : 'hover:bg-gray-50'}">
+                        <td class="p-4 font-semibold">${data.name} ${data.isWinner ? '🏆' : ''}</td>
+                        <td class="p-4 font-mono text-blue-600">${data.coupon || '---'}</td>
+                        <td class="p-4">${data.phone}</td>
+                        <td class="p-4 text-gray-500">${date}</td>
+                    </tr>`;
+            });
+
+            // "Total Participants" मध्ये सर्व लोकांची संख्या दाखवा (कमी होणार नाही)
+            document.getElementById('totalCount').innerText = allParticipants.length;
+            window.filterParticipants();
+        });
+
+        // Pick Winner Logic
+        document.getElementById('pickWinnerBtn').addEventListener('click', async () => {
+            if (availableForDraw.length === 0) return alert("All participants have already won or no participants found!");
+            
+            const btn = document.getElementById('pickWinnerBtn');
+            btn.disabled = true;
+            btn.innerText = "Picking...";
+
+            setTimeout(async () => {
+                const randomIndex = Math.floor(Math.random() * availableForDraw.length);
+                const winner = availableForDraw[randomIndex];
+                
+                // UI Updates
+                document.getElementById('winnerName').innerText = winner.name;
+                document.getElementById('winnerPhone').innerText = "📞 " + winner.phone;
+                document.getElementById('winnerCoupon').innerText = "Coupon: " + (winner.coupon || 'N/A');
+                document.getElementById('winnerDisplay').classList.remove('hidden');
+                document.getElementById('mWinnerName').innerText = winner.name;
+                document.getElementById('mWinnerCoupon').innerText = "Ticket: " + (winner.coupon || 'N/A');
+                document.getElementById('mWinnerPhone').innerText = "Mobile: " + winner.phone;
+                document.getElementById('winnerModal').classList.remove('hidden');
+
+                // Confetti
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+
+                try {
+                    // १. विनरला 'winners' कलेक्शन मध्ये ॲड करा
+                    await addDoc(collection(db, "winners"), { 
+                        name: winner.name, 
+                        phone: winner.phone, 
+                        coupon: winner.coupon || "",
+                        winDate: new Date() 
+                    });
+
+                    // २. मूळ लिस्टमध्ये त्याला डिलीट करण्याऐवजी 'isWinner: true' अपडेट करा
+                    // यामुळे Total Count कमी होणार नाही
+                    await updateDoc(doc(db, "participants", winner.id), {
+                        isWinner: true
+                    });
+
+                } catch (e) {
+                    console.error("Error: ", e);
+                }
+
+                btn.disabled = false;
+                btn.innerText = "PICK WINNER";
+            }, 1000);
+        });
+    </script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('sidebar-closed');
+            sidebar.classList.toggle('sidebar-open');
+            overlay.classList.toggle('hidden');
+        }
+
+        function toggleMobileSearch(isOpen) {
+            const searchBox = document.getElementById('searchContainer');
+            if (isOpen) {
+                searchBox.classList.remove('hidden-mobile');
+                searchBox.classList.add('active-mobile');
+                document.getElementById('searchInput').focus();
+            } else {
+                searchBox.classList.remove('active-mobile');
+                searchBox.classList.add('hidden-mobile');
+            }
+        }
+
+        function handleOutsideClick(event) {
+            const searchBox = document.getElementById('searchContainer');
+            const triggerBtn = document.getElementById('searchTriggerBtn');
+            if (window.innerWidth < 768 && searchBox.classList.contains('active-mobile') && !searchBox.contains(event.target) && !triggerBtn.contains(event.target)) {
+                toggleMobileSearch(false);
+            }
+        }
+
+        function closeWinnerModal() {
+            document.getElementById('winnerModal').classList.add('hidden');
+        }
+
+        window.filterParticipants = function() {
+            const input = document.getElementById('searchInput').value.toUpperCase();
+            const tr = document.getElementById('participantsTable').getElementsByTagName('tr');
+            const noData = document.getElementById('noDataMsg');
+            let visibleCount = 0;
+
+            for (let i = 1; i < tr.length; i++) {
+                let rowText = tr[i].textContent || tr[i].innerText;
+                if (rowText.toUpperCase().indexOf(input) > -1) {
+                    tr[i].style.display = "";
+                    visibleCount++;
+                } else {
+                    tr[i].style.display = "none";
+                }
+            }
+            if(noData) noData.classList.toggle('hidden', visibleCount > 0);
+        }
+    </script>
+</body>
+</html>

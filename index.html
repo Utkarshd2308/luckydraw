@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucky Draw | CodeWave Special</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; }
+        .hero-gradient { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+        #sidebar { transition: transform 0.3s ease-in-out; }
+        .sidebar-open { transform: translateX(0); }
+        .sidebar-closed { transform: translateX(-100%); }
+        
+        /* Modal Animation */
+        .modal-animate { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 overflow-x-hidden">
+
+    <div id="adminModal" class="fixed inset-0 bg-black/60 z-[2000] hidden flex items-center justify-center px-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden modal-animate">
+            <div class="bg-blue-900 p-6 text-center">
+                <div class="text-4xl mb-2">🔐</div>
+                <h3 class="text-xl font-bold text-white">Admin Access</h3>
+                <p class="text-blue-200 text-sm">Please enter password to continue</p>
+            </div>
+            <div class="p-6">
+                <input type="password" id="adminPassInput" placeholder="Enter Password" 
+                    class="w-full p-4 border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 outline-none transition mb-4">
+                <div class="flex space-x-3">
+                    <button onclick="closeAdminModal()" class="flex-1 px-4 py-3 text-gray-500 font-medium hover:bg-gray-100 rounded-xl transition">Cancel</button>
+                    <button onclick="checkAdminPassword()" class="flex-1 bg-blue-600 text-white font-bold py-3 rounded-xl hover:bg-blue-700 shadow-lg transition">Login</button>
+                </div>
+                <p id="errorMsg" class="text-red-500 text-xs mt-3 text-center hidden italic">Incorrect password. Access Denied!</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-[1000] hidden"></div>
+    
+    <div id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-blue-900 text-white z-[1001] sidebar-closed shadow-2xl">
+        <div class="p-6 border-b border-blue-800 flex justify-between items-center">
+            <h2 class="text-xl font-bold text-yellow-400">Lucky<span class="text-white">Draw</span></h2>
+            <button onclick="toggleSidebar()" class="text-white text-2xl">✕</button>
+        </div>
+        <nav class="p-4 space-y-2">
+            <a href="index.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🏠</span> <span>Home</span>
+            </a>
+            <a href="register.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>🎫</span> <span>Get Ticket</span>
+            </a>
+            <a href="contact.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>📞</span> <span>Contact Us</span>
+            </a>
+            <a href="t&c.html" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition">
+                <span>📄</span> <span>Terms & Conditions</span>
+            </a>
+            <a href="javascript:void(0)" onclick="openAdminModal()" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-blue-800 transition mt-10 border-t border-blue-800 pt-5">
+                <span>🔐</span> <span>Admin Panel</span>
+            </a>
+        </nav>
+        <div class="absolute bottom-6 left-6 text-xs text-blue-300 italic">&copy; 2026 CodeWave Web Studio</div>
+    </div>
+
+    <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSidebar()" class="text-blue-700 focus:outline-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+                </button>
+                <h1 class="text-2xl font-bold text-blue-700">Lucky<span class="text-yellow-500">Draw</span></h1>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-gradient text-white py-20 px-6 text-center">
+        <h2 class="text-4xl md:text-6xl font-bold mb-4">Try Your Luck !!</h2>
+        <p class="text-lg md:text-xl mb-8 opacity-90">Register now for a chance to win exciting prizes like Mobiles, Laptops, and much more !!</p>
+    </section>
+
+    <main class="container mx-auto py-12 px-6">
+        <section id="winnersSection" class="mb-20">
+            <h2 class="text-center text-3xl font-bold text-gray-800 mb-8">Our Recent <span class="text-yellow-500">Winners</span> 🎊</h2>
+            <div id="winnersList" class="grid md:grid-cols-3 gap-6">
+                <p class="col-span-3 text-center text-gray-400 italic">Checking for winners...</p>
+            </div>
+        </section>
+
+        <div class="grid md:grid-cols-3 gap-8">
+            <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-blue-600">
+                <div class="text-blue-600 mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></div>
+                <h3 class="text-xl font-bold mb-2">How It Works?</h3>
+                <p class="text-gray-600 text-sm leading-relaxed">Simply click on the entry button, complete the registration, and your details automatically enter our digital lucky pool.</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-yellow-500">
+                <div class="text-yellow-500 mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" /></svg></div>
+                <h3 class="text-xl font-bold mb-2">100% Transparent</h3>
+                <p class="text-gray-600 text-sm leading-relaxed">Our selection process is fully automated. Winners are picked randomly using a secure algorithm.</p>
+            </div>
+            <div class="bg-white p-8 rounded-2xl shadow-lg border-t-4 border-green-500">
+                <div class="text-green-500 mb-4"><svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l4-4z" /></svg></div>
+                <h3 class="text-xl font-bold mb-2">24*7 Support</h3>
+                <p class="text-gray-600 text-sm leading-relaxed">Facing issues? Contact CodeWave Web Studio support anytime for payment or registration queries.</p>
+            </div>
+        </div>
+
+        <section id="about" class="py-20 bg-white text-center">
+            <h1 class="text-blue-600 font-bold uppercase tracking-widest text-sm mb-2">About Our Lucky Draw</h1>
+            <h3 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 leading-tight">We focus on trust and transparency</h3>
+            <p class="text-gray-600 mb-6 leading-relaxed max-w-2xl mx-auto">Lucky Draw is a digital initiative where every participant gets a fair chance to win. We promote our studio by distributing prizes as appreciation for community support.</p>
+            
+            <ul class="space-y-4 mb-8 inline-block text-left">
+                <li class="flex items-center space-x-3"><span class="bg-green-100 text-green-600 p-1 rounded-full text-xs">✔</span><span class="text-gray-700 font-medium">100% Genuine Prizes</span></li>
+                <li class="flex items-center space-x-3"><span class="bg-green-100 text-green-600 p-1 rounded-full text-xs">✔</span><span class="text-gray-700 font-medium">Random & Unbiased Selection</span></li>
+                <li class="flex items-center space-x-3"><span class="bg-green-100 text-green-600 p-1 rounded-full text-xs">✔</span><span class="text-gray-700 font-medium">Verified by CodeWave Team</span></li>
+            </ul>
+            <br>
+            <button onclick="window.location.href='register.html'" class="bg-blue-600 text-white px-10 py-4 rounded-full font-bold hover:bg-blue-700 transition shadow-lg transform hover:scale-105">Enter in LuckyDraw Now</button>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-10 text-center">
+        <p>&copy; 2026 CodeWave Web Studio. All Rights Reserved.</p>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBx1r49wgvYTPmaIq13OsFUxqQEWlFKdnw",
+            authDomain: "luckydraw-659ff.firebaseapp.com",
+            projectId: "luckydraw-659ff",
+            storageBucket: "luckydraw-659ff.firebasestorage.app",
+            messagingSenderId: "859794048464",
+            appId: "1:859794048464:web:1a854d900a18cf1d16a5d5"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const winnersRef = collection(db, "winners");
+        const q = query(winnersRef, orderBy("winDate", "asc"), limit(3));
+
+        onSnapshot(q, (snapshot) => {
+            const winnersList = document.getElementById('winnersList');
+            
+            if (snapshot.empty) {
+                winnersList.innerHTML = `<p class="col-span-3 text-center text-gray-400 italic">Waiting for the next draw...</p>`;
+                return;
+            }
+            
+            winnersList.innerHTML = "";
+            let rank = 1; 
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                winnersList.innerHTML += `
+                    <div class="bg-white p-6 rounded-2xl shadow-md border-b-4 border-yellow-500 text-center transform transition hover:scale-105">
+                        <div class="text-4xl mb-2 font-bold text-yellow-500">#${rank}</div>
+                        <h4 class="text-xl font-bold text-gray-800">${data.name}</h4>
+                        <p class="text-gray-500 text-sm">Winner</p>
+                    </div>
+                `;
+                rank++; 
+            });
+        }, (error) => {
+            console.error("Error fetching winners: ", error);
+        });
+    </script>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('sidebar-closed');
+            sidebar.classList.toggle('sidebar-open');
+            overlay.classList.toggle('hidden');
+        }
+
+        // --- Admin Modal Logic ---
+        function openAdminModal() {
+            toggleSidebar(); // Close sidebar first
+            document.getElementById('adminModal').classList.remove('hidden');
+            document.getElementById('adminPassInput').focus();
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+            document.getElementById('errorMsg').classList.add('hidden');
+            document.getElementById('adminPassInput').value = "";
+        }
+
+        function checkAdminPassword() {
+            const pass = document.getElementById('adminPassInput').value;
+            // Password: CodeWave@2026
+            if (pass === "CodeWave@2026") { 
+                window.location.href = "admin.html";
+            } else {
+                document.getElementById('errorMsg').classList.remove('hidden');
+                document.getElementById('adminPassInput').value = "";
+            }
+        }
+
+        // 'Enter' key support
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('adminModal').classList.contains('hidden')) {
+                checkAdminPassword();
+            }
+        });
+    </script>
+</body>
+</html>
